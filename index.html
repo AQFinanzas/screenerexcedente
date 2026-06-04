@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from url=(0060)file:///Users/aqfinanzas/Downloads/excedente_screener_4.html -->
+<!-- saved from url=(0060)file:///Users/aqfinanzas/Downloads/excedente_screener_5.html -->
 <html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -50,7 +50,10 @@
 
   /* LAYOUT */
   .grid{display:grid;grid-template-columns:332px 1fr;gap:20px;margin-top:22px;align-items:start}
-  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  @media(max-width:1180px){
+    .grid{grid-template-columns:1fr}
+    .panel.sticky{position:static}
+  }
 
   /* PANEL */
   .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
@@ -453,7 +456,7 @@ document.querySelectorAll('thead th').forEach(th=>{
 function render(){
   const tb=$('tbody');
   $('count').innerHTML='<b>'+VIEW.length+'</b> <span class="sub">'+(VIEW.length===1?'acción encontrada':'acciones encontradas')+(isDemo?' · ejemplo':'')+'</span>';
-  if(!VIEW.length){ tb.innerHTML='<tr><td colspan="11"><div class="empty"><div class="big">∅</div><h3>Ningún resultado con estos filtros</h3><p>Relaja un umbral: baja el crecimiento exigido, la distancia al SMA200, o amplía la capitalización.</p></div></td></tr>'; return; }
+  if(!VIEW.length){ tb.innerHTML='<tr><td colspan="11"><div class="empty"><div class="big">∅</div><h3>Ningún resultado con estos filtros</h3><p>Relaja un umbral: baja el crecimiento exigido, la distancia al SMA200, o amplía la capitalización.</p></div></td></tr>'; if(typeof postHeight==='function') postHeight(); return; }
   tb.innerHTML=VIEW.map(r=>{
     const rt=ratingOf(r.rating);
     const RB={SB:['sb','COMPRA FUERTE'],B:['b','COMPRA'],N:['n','NEUTRAL'],S:['s','VENTA'],SS:['ss','VENTA FUERTE']};
@@ -478,6 +481,7 @@ function render(){
       <td class="nm">${r.sector||'—'}</td>
     </tr>`;
   }).join('');
+  if(typeof postHeight==='function') postHeight();
 }
 
 $('csvBtn').addEventListener('click',()=>{
@@ -504,6 +508,14 @@ $('demoBtn').addEventListener('click',()=>{
   ];
   applyFilters();
 });
+
+/* ---------- AUTO-ALTURA (para incrustar sin scroll interno) ---------- */
+function postHeight(){
+  try{ parent.postMessage({type:'exc-screener-height', height:document.documentElement.scrollHeight}, '*'); }catch(e){}
+}
+window.addEventListener('load', postHeight);
+window.addEventListener('resize', postHeight);
+try{ new ResizeObserver(postHeight).observe(document.body); }catch(e){}
 </script>
 
 
