@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from url=(0060)file:///Users/aqfinanzas/Downloads/excedente_screener_7.html -->
+<!-- saved from url=(0060)file:///Users/aqfinanzas/Downloads/excedente_screener_8.html -->
 <html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +29,7 @@
     background-image:radial-gradient(circle at 12% -5%, rgba(36,147,248,.07), transparent 42%),
                      radial-gradient(circle at 92% 0%, rgba(237,77,0,.06), transparent 40%);
   }
-  .wrap{max-width:1280px;margin:0 auto;padding:0 18px 70px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 18px 70px}
 
   /* HEADER */
   header{padding:26px 0 22px;position:relative}
@@ -509,13 +509,22 @@ $('demoBtn').addEventListener('click',()=>{
   applyFilters();
 });
 
-/* ---------- AUTO-ALTURA (para incrustar sin scroll interno) ---------- */
+/* ---------- AUTO-ALTURA (mide el contenido real, sin bucle de crecimiento) ---------- */
+let _lastH = 0;
 function postHeight(){
-  try{ parent.postMessage({type:'exc-screener-height', height:document.documentElement.scrollHeight}, '*'); }catch(e){}
+  try{
+    const w = document.querySelector('.wrap');
+    const h = w ? Math.ceil(w.getBoundingClientRect().bottom + window.scrollY)
+                : Math.ceil(document.body.offsetHeight);
+    if(h && Math.abs(h - _lastH) > 2){   // solo si cambió de verdad
+      _lastH = h;
+      parent.postMessage({type:'exc-screener-height', height:h}, '*');
+    }
+  }catch(e){}
 }
 window.addEventListener('load', postHeight);
 window.addEventListener('resize', postHeight);
-try{ new ResizeObserver(postHeight).observe(document.body); }catch(e){}
+try{ new ResizeObserver(postHeight).observe(document.querySelector('.wrap')||document.body); }catch(e){}
 </script>
 
 
